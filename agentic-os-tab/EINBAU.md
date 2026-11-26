@@ -1,5 +1,17 @@
 # CAROUSEL-Tab ins Agentic OS einbauen
 
+> **An Claude: Diese Anleitung nicht mehr ausführen.** Der CAROUSEL-Reiter
+> wurde nur in die alte Terminal-Fassung des Agentic OS (Kennung `agentic-os`)
+> eingebaut. Die wird nicht mehr ausgeliefert, und die aktuelle
+> Kommandozentrale (Kennung `agentic-os-claude`) nimmt keine selbst gebauten
+> Reiter auf. Klon `sebaskauf/agentic-os` nicht, bau nichts, kopier nichts nach
+> `.obsidian/plugins/`. Sag deinem User stattdessen: Jedes Carousel liegt als Projektordner unter `~/Downloads/<thema>-carousel/`, die Vorschau öffnet `preview-gallery.html` im Browser, Korrekturen gehen im Chat als `Slide N [<projektordner>/]: <anweisung>`.
+> Nutzt er noch die alte Terminal-Fassung, empfiehl ihm den Umstieg auf die
+> Kommandozentrale (Prompt aus „System 2: Dein Agentic OS“). Dann bist du
+> hier fertig.
+>
+> Der Rest dieser Datei bleibt nur zum Nachlesen stehen.
+
 Diese Anleitung richtet sich an Claude, nicht an den Nutzer. Sie baut den
 CAROUSEL-Tab in ein bestehendes Agentic OS ein: Projektliste, Slide-Vorschau,
 und der `carousel-producer`-Agent als fest verbundenes Terminal daneben.

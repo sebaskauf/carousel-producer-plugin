@@ -51,14 +51,11 @@ MIT (siehe [LICENSE](LICENSE)).
 
 Gebaut von [Sebastian Kauffmann](https://github.com/sebaskauf) (SKAILE) mit Claude Code.
 
-## Mit Agentic OS: eigener Tab im Cockpit
+## Mit der Kommandozentrale (Agentic OS)
 
-Nutzt du das Agentic OS aus der Academy, kannst du deine Carousels dort als
-eigenen **CAROUSEL-Tab** sehen: Projektliste, Slide-Vorschau, und der
-`carousel-producer` als festes Terminal daneben.
-
-Der Tab liegt in [`agentic-os-tab/`](agentic-os-tab/) und wird beim Setup
-eingebaut. Er ist **optional** und läuft ab Plugin-Version v0.2.0, ohne dass am
-übrigen Cockpit etwas geändert wird. Dafür brauchst du Node.js. Der zweite Block
-in [SETUP-PROMPT.md](SETUP-PROMPT.md) erledigt das.
-
+Den Agenten startest du in der Kommandozentrale über „Neuer Chat“. Jedes
+Carousel liegt als Projektordner unter `~/Downloads/<thema>-carousel/`, die
+Vorschau öffnet sich im Browser, Korrekturen schreibst du in den Chat. Einen
+CAROUSEL-Reiter gibt es in der Kommandozentrale nicht, und am Plugin wird nichts
+eingebaut. Der alte Reiter für die Terminal-Fassung liegt noch in
+[`agentic-os-tab/`](agentic-os-tab/), wird aber nicht mehr eingebaut.
