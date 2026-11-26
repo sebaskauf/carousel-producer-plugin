@@ -12,7 +12,7 @@ SCHRITT 1 - INSTALLIEREN
    - Gibt der Befehl nicht `200` aus, steht in `carousel-producer-plugin.zip` ein kurzer Text. Zeig ihn mir wörtlich, lösch den Hilfsordner und hör hier auf, ohne sonst etwas zu ändern.
    - Entpack das Paket im Hilfsordner mit `tar -xf "carousel-producer-plugin.zip"` (Windows: das tar von Windows, `& "$env:SystemRoot\System32\tar.exe"`). Darin liegt genau ein Ordner, sein Name ist egal. Das ist das System. Liegt dort etwas anderes, brich ab und sag es mir.
    - Gibt es `~/Documents/Projects/carousel-producer-plugin` noch nicht, kopier diesen Ordner dorthin. Gibt es ihn schon (auch als alten Git-Klon), kopier seinen Inhalt darüber: Dateien aus dem Paket ersetzen die alten, meine eigenen Dateien bleiben liegen.
-   - Leg den Zugang aus dem Befehl (alles nach `X-Skaile-Zugang: `) als einzige Zeile in `~/.skaile/zugang` ab (Windows: `%USERPROFILE%\.skaile\zugang`, Mac danach `chmod 600`), damit spätere Updates ihn finden. Lösch dann den Hilfsordner.
+   - Leg den Zugang aus dem Befehl (alles nach `X-Skaile-Zugang: `) als einzige Zeile in `$HOME/.skaile/zugang` ab (Windows: `$env:USERPROFILE\.skaile\zugang`, Mac danach `chmod 600`). Nimm dafür genau den Ordner aus `$HOME` bzw. `$env:USERPROFILE`, rate keinen anderen, damit spätere Updates ihn finden. Lösch dann den Hilfsordner.
 2. Führ `./install.sh` im Repo aus. Das Script installiert den Agenten, die drei Carousel-Skills und zwei Helfer-Skills (vorhandene Versionen werden nicht überschrieben) und legt eine LEERE Asset-Bibliothek unter `~/Documents/Projects/carousel-library/` an. Eigene bestehende Dateien werden mit Timestamp gesichert.
 3. Prüf die Voraussetzungen aus der Script-Ausgabe (node, npx, ffmpeg, python3) und hilf mir, Fehlendes zu installieren.
 
