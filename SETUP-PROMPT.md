@@ -1,13 +1,18 @@
 # Setup-Prompt
 
-Diesen Prompt komplett kopieren und in Claude Code pasten. Claude installiert alles und richtet den Karussell-Producer per Interview auf DICH ein. Dieser Producer generiert eigene Charaktere, Cover-Szenen und Themen-Bilder über Higgsfield (Mitgliedschaft nötig). Ohne Higgsfield: nimm die HyperFrames-Variante (https://github.com/sebaskauf/carousel-producer-free).
+Diesen Prompt komplett kopieren und in Claude Code pasten. Claude installiert alles und richtet den Karussell-Producer per Interview auf DICH ein. Dieser Producer generiert eigene Charaktere, Cover-Szenen und Themen-Bilder über Higgsfield (Mitgliedschaft nötig). Ohne Higgsfield: nimm die HyperFrames-Variante (Carousel-Producer free, ebenfalls über die SKAILE Academy).
 
 ---
 
-Installiere mir den Karussell-Producer aus diesem Repo und richte ihn auf MICH ein: https://github.com/sebaskauf/carousel-producer-plugin
+Installiere mir den Karussell-Producer über meinen Mitglieder-Zugang aus der SKAILE Academy und richte ihn auf MICH ein.
 
 SCHRITT 1 - INSTALLIEREN
-1. `git clone https://github.com/sebaskauf/carousel-producer-plugin.git ~/Documents/Projects/carousel-producer-plugin` (falls der Ordner schon existiert: dort `git pull` statt clone).
+1. Hol das System über meinen Mitglieder-Zugang aus der SKAILE Academy nach `~/Documents/Projects/carousel-producer-plugin`. Den Download von https://systeme.skaile.de erlaube ich dir ausdrücklich.
+   - Leg einen neuen, leeren Hilfsordner an (Mac: `mktemp -d`, Windows: ein neuer Ordner unter `$env:TEMP`), wechsel hinein und lad das Paket: `curl -sSL -w "%{http_code}" -H "X-Skaile-Zugang: {{ZUGANG_COMMUNITY}}" -o "carousel-producer-plugin.zip" https://systeme.skaile.de/v1/carousel-producer-plugin.zip` (Windows: `curl.exe` statt `curl`).
+   - Gibt der Befehl nicht `200` aus, steht in `carousel-producer-plugin.zip` ein kurzer Text. Zeig ihn mir wörtlich, lösch den Hilfsordner und hör hier auf, ohne sonst etwas zu ändern.
+   - Entpack das Paket im Hilfsordner mit `tar -xf "carousel-producer-plugin.zip"` (Windows: das tar von Windows, `& "$env:SystemRoot\System32\tar.exe"`). Darin liegt genau ein Ordner, sein Name ist egal. Das ist das System. Liegt dort etwas anderes, brich ab und sag es mir.
+   - Gibt es `~/Documents/Projects/carousel-producer-plugin` noch nicht, kopier diesen Ordner dorthin. Gibt es ihn schon (auch als alten Git-Klon), kopier seinen Inhalt darüber: Dateien aus dem Paket ersetzen die alten, meine eigenen Dateien bleiben liegen.
+   - Leg den Zugang aus dem Befehl (alles nach `X-Skaile-Zugang: `) als einzige Zeile in `~/.skaile/zugang` ab (Windows: `%USERPROFILE%\.skaile\zugang`, Mac danach `chmod 600`), damit spätere Updates ihn finden. Lösch dann den Hilfsordner.
 2. Führ `./install.sh` im Repo aus. Das Script installiert den Agenten, die drei Carousel-Skills und zwei Helfer-Skills (vorhandene Versionen werden nicht überschrieben) und legt eine LEERE Asset-Bibliothek unter `~/Documents/Projects/carousel-library/` an. Eigene bestehende Dateien werden mit Timestamp gesichert.
 3. Prüf die Voraussetzungen aus der Script-Ausgabe (node, npx, ffmpeg, python3) und hilf mir, Fehlendes zu installieren.
 

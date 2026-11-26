@@ -42,7 +42,8 @@ existiert (claude.ai-Connector oder `higgsfield` CLI). Falls nicht: erklaere die
 (claude.ai → Settings → Connectors → Higgsfield; oder `npm install -g higgsfield` +
 `higgsfield auth login`), bevor es weitergeht. Will der Nutzer Higgsfield nicht nutzen, verweise
 ihn ehrlich auf die HyperFrames-Variante desselben Producers:
-https://github.com/sebaskauf/carousel-producer-free (alles als Code-Slides, keine Zugaenge).
+carousel-producer-free, zu holen mit demselben Mitglieder-Zugang wie dieser Producer
+(Adresse https://systeme.skaile.de/v1/carousel-producer-free.zip, alles als Code-Slides, keine Zugaenge).
 
 **DESIGN**
 1. Falls `~/Documents/Projects/broll-set-template/stil.md` existiert (vom B-Roll-Agent): als Basis
