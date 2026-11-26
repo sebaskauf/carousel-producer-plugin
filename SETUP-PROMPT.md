@@ -24,7 +24,7 @@ Dann das Interview:
 Schreib die Antworten als `~/Documents/Projects/carousel-library/carousel-profil.md`. Die leere Ressourcen-Bibliothek daneben füllt sich ab jetzt automatisch mit jedem Post.
 
 SCHRITT 3 - BEWEIS
-Erstell EINEN Beispiel-Slide (nur Slide 1, die Hook) zu einem Thema meiner Wahl, gerendert, damit ich den Look prüfe — inklusive meinem ERSTEN eigenen Charakter oder einem Cover in meinem Stil (Kosten vorher nennen und auf mein OK warten). Erst nach meinem OK ist das Setup fertig. Änderungen wandern in die carousel-profil.md, nicht nur in diesen einen Slide.
+Erstell EINEN Beispiel-Slide (nur Slide 1, die Hook) zu einem Thema meiner Wahl, gerendert, damit ich den Look prüfe, inklusive meinem ERSTEN eigenen Charakter oder einem Cover in meinem Stil (Kosten vorher nennen und auf mein OK warten). Erst nach meinem OK ist das Setup fertig. Änderungen wandern in die carousel-profil.md, nicht nur in diesen einen Slide.
 
 Sag mir zum Schluss, dass ich Claude Code einmal neu starten soll, und wie ich den Agenten ab dann benutze (ein Satz reicht: "carousel zu [THEMA]", oder ich gebe ihm direkt ein Video-Skript zum Repurposen).
 
