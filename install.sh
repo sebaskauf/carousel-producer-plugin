@@ -52,7 +52,38 @@ else
   echo "✓ Bibliothek (leer): $LIB_DIR"
 fi
 
-# 5. Voraussetzungen prüfen
+# 5. Anmeldung für die Kommandozentrale (Agentic OS ab 0.6.0): eine Datei außerhalb
+#    von Obsidian, die Kommandozentrale zeigt dann den Reiter "Carousel".
+#    Am Plugin wird nichts geändert. Details: agentic-os-tab/EINBAU.md
+abs_pfad() { (cd "$1" 2>/dev/null && { pwd -W 2>/dev/null || pwd; }); }
+json_esc() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
+BASIS="$HOME"
+if [ -n "${USERPROFILE:-}" ] && command -v cygpath >/dev/null 2>&1; then BASIS="$(cygpath -u "$USERPROFILE")"; fi
+DATEN_ABS="$(abs_pfad "${CAROUSEL_DATEN:-$HOME/Downloads}" || true)"
+if [ -n "$DATEN_ABS" ]; then
+  SYS_DIR="$BASIS/.skaile/systeme"
+  if mkdir -p "$SYS_DIR" 2>/dev/null && cat > "$SYS_DIR/.carousel.json.tmp" <<EOF
+{
+  "id": "carousel",
+  "name": "Carousel",
+  "system": "carousel-producer-plugin",
+  "agent": "carousel-producer",
+  "ordner": "$(json_esc "$(abs_pfad "$REPO_DIR")")",
+  "daten": "$(json_esc "$DATEN_ABS")",
+  "angemeldet": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+}
+EOF
+  then
+    mv "$SYS_DIR/.carousel.json.tmp" "$SYS_DIR/carousel.json"
+    echo "✓ Reiter angemeldet: $SYS_DIR/carousel.json"
+  else
+    echo "· Anmeldung für die Kommandozentrale nicht geschrieben (siehe agentic-os-tab/EINBAU.md)"
+  fi
+else
+  echo "· Downloads-Ordner nicht gefunden, Reiter nicht angemeldet (siehe agentic-os-tab/EINBAU.md)"
+fi
+
+# 6. Voraussetzungen prüfen
 echo ""
 echo "==> Voraussetzungen:"
 for cmd in node npx ffmpeg python3; do
