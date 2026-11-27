@@ -53,9 +53,12 @@ Gebaut von [Sebastian Kauffmann](https://github.com/sebaskauf) (SKAILE) mit Clau
 
 ## Mit der Kommandozentrale (Agentic OS)
 
-Den Agenten startest du in der Kommandozentrale über „Neuer Chat“. Jedes
-Carousel liegt als Projektordner unter `~/Downloads/<thema>-carousel/`, die
-Vorschau öffnet sich im Browser, Korrekturen schreibst du in den Chat. Einen
-CAROUSEL-Reiter gibt es in der Kommandozentrale nicht, und am Plugin wird nichts
-eingebaut. Der alte Reiter für die Terminal-Fassung liegt noch in
-[`agentic-os-tab/`](agentic-os-tab/), wird aber nicht mehr eingebaut.
+Nutzt du die Kommandozentrale (ab Version 0.6.0), bekommst du dort den Reiter
+**Carousel**: deine Projekte, die Slide-Vorschau und der `carousel-producer`
+im Chat daneben. Markierst du eine Slide, geht die Korrektur als
+`Slide N [<projektordner>/]: …` direkt an den Agenten.
+
+Dafür legt das Setup nur eine kleine Anmeldedatei an
+(`~/.skaile/systeme/carousel.json`). Am Plugin wird nichts eingebaut, und die
+Anmeldung übersteht jedes Update der Kommandozentrale. Was Claude dafür tut,
+steht in [`agentic-os-tab/EINBAU.md`](agentic-os-tab/EINBAU.md).

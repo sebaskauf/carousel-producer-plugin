@@ -33,6 +33,6 @@ Erstell EINEN Beispiel-Slide (nur Slide 1, die Hook) zu einem Thema meiner Wahl,
 
 Sag mir zum Schluss, dass ich Claude Code einmal neu starten soll, und wie ich den Agenten ab dann benutze (ein Satz reicht: "carousel zu [THEMA]", oder ich gebe ihm direkt ein Video-Skript zum Repurposen).
 
-Nutze ich die Kommandozentrale (Agentic OS): Am Plugin wird nichts eingebaut, einen CAROUSEL-Reiter gibt es dort nicht. Sag mir in zwei Sätzen, dass ich den Agenten dort über „Neuer Chat“ starte, jedes Carousel als Projektordner unter `~/Downloads/<thema>-carousel/` liegt und sich die Vorschau (`preview-gallery.html`) im Browser öffnet. Korrekturen schreibe ich in den Chat, zum Beispiel `Slide 3 [<projektordner>/]: Überschrift kürzer`.
+Nutze ich die Kommandozentrale (Agentic OS): Lies `agentic-os-tab/EINBAU.md` im Repo und arbeite sie ab. Sie meldet das System an, dann zeigt die Kommandozentrale den Reiter „Carousel“ mit meinen Projekten, der Slide-Vorschau und dem Agenten im Chat daneben. Am Plugin selbst änderst du nichts.
 
 Wenn ein Schritt fehlschlägt, zeig mir die genaue Fehlermeldung, statt es als erledigt zu melden.

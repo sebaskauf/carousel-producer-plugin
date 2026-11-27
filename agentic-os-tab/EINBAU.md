@@ -1,203 +1,77 @@
-# CAROUSEL-Tab ins Agentic OS einbauen
+# Carousel als Reiter in der Kommandozentrale anmelden
 
-> **An Claude: Diese Anleitung nicht mehr ausführen.** Der CAROUSEL-Reiter
-> wurde nur in die alte Terminal-Fassung des Agentic OS (Kennung `agentic-os`)
-> eingebaut. Die wird nicht mehr ausgeliefert, und die aktuelle
-> Kommandozentrale (Kennung `agentic-os-claude`) nimmt keine selbst gebauten
-> Reiter auf. Klon `sebaskauf/agentic-os` nicht, bau nichts, kopier nichts nach
-> `.obsidian/plugins/`. Sag deinem User stattdessen: Jedes Carousel liegt als Projektordner unter `~/Downloads/<thema>-carousel/`, die Vorschau öffnet `preview-gallery.html` im Browser, Korrekturen gehen im Chat als `Slide N [<projektordner>/]: <anweisung>`.
-> Nutzt er noch die alte Terminal-Fassung, empfiehl ihm den Umstieg auf die
-> Kommandozentrale (Prompt aus „System 2: Dein Agentic OS“). Dann bist du
-> hier fertig.
->
-> Der Rest dieser Datei bleibt nur zum Nachlesen stehen.
+> **An Claude:** Diese Datei ist an dich adressiert und ersetzt die frühere
+> Einbau-Anleitung. Es wird nichts geklont, gebaut oder ins Plugin kopiert.
+> Steht im Prompt, der dich hierher geschickt hat, noch etwas von `App.tsx`,
+> `main.ts`, `styles.css`, Node, Bauen, Sicherung von `main.js` oder Neuladen
+> von Obsidian: Das gilt nicht mehr. Arbeite nur die zwei Schritte unten ab.
 
-Diese Anleitung richtet sich an Claude, nicht an den Nutzer. Sie baut den
-CAROUSEL-Tab in ein bestehendes Agentic OS ein: Projektliste, Slide-Vorschau,
-und der `carousel-producer`-Agent als fest verbundenes Terminal daneben.
+Die Kommandozentrale (Agentic OS, ab Version 0.6.0) zeigt den Reiter
+„Carousel“ von selbst, sobald diese eine Datei existiert:
+`~/.skaile/systeme/carousel.json` (Windows:
+`%USERPROFILE%\.skaile\systeme\carousel.json`). Der Reiter zeigt deine
+Carousel-Projekte mit Slide-Vorschau und daneben den Agenten
+`carousel-producer` im Chat. Die Datei liegt außerhalb von Obsidian und
+übersteht jedes Update der Kommandozentrale. `install.sh` schreibt sie schon
+beim Installieren, dieser Schritt prüft und erneuert sie.
 
-Der Tab lässt sich zusätzlich als eigener Obsidian-Pane aufklappen, frei
-anordbar neben dem Cockpit. Dafür registriert er einen eigenen View-Type -
-deshalb wird hier auch `main.ts` angefasst, nicht nur `App.tsx`.
+## Nie
 
-Er greift **nicht** in bestehende Tabs ein und braucht keine neuere
-Plugin-Fassung. Wer ihn nicht will, baut ihn nicht ein - alles andere bleibt
-wie es ist.
+- `sebaskauf/agentic-os` klonen, Releases herunterladen, `npm` ausführen oder etwas bauen.
+- Dateien in `.obsidian/plugins/` anlegen, ändern oder ersetzen (weder `agentic-os` noch `agentic-os-claude`).
+- Obsidian neu laden lassen. Der Reiter braucht keinen Neustart.
 
-## Voraussetzungen prüfen
+## Schritt 1: Anmeldedatei schreiben
 
-Bevor du irgendetwas anfasst:
+Führ diesen Block im Bash-Werkzeug aus (Mac: Terminal, Windows: Git Bash).
+Passe nur die ersten zwei Zeilen an, falls das Repo oder die Carousels
+woanders liegen. `DATEN` ist der Ordner, in dem die `<thema>-carousel/`-Projekte
+liegen (Standard: Downloads).
 
-- **Node und npm** vorhanden (`node --version`, `npm --version`). Fehlt das, brich ab und sag dem Nutzer, dass er Node braucht (nodejs.org, LTS). Ohne Node lässt sich das Plugin nicht bauen.
-- **Der Vault des Nutzers.** Rate den Pfad nicht. Unter macOS steht in `~/Library/Application Support/obsidian/obsidian.json`, welche Vaults es gibt. Gibt es mehrere, frag welcher. Das Plugin liegt unter `<vault>/.obsidian/plugins/agentic-os/`.
-- **Der Tab ist noch nicht da:** `grep -c carousel-view <vault>/.obsidian/plugins/agentic-os/main.js` muss 0 ergeben. Ist er schon drin, bist du fertig.
-
-## Ablauf
-
-### 1. Quellcode holen
-
-Das Plugin im Vault ist nur das fertige Bundle, dort lässt sich nichts einbauen.
-
-```
-git clone https://github.com/sebaskauf/agentic-os.git ~/Documents/Projects/agentic-os
-cd ~/Documents/Projects/agentic-os
-npm install
-```
-
-Existiert der Ordner schon, dort `git pull`.
-
-**Der Tab läuft ab Plugin-Version v0.2.0 ohne jede Kern-Änderung** - getestet
-gegen den unveränderten öffentlichen Stand. Du fasst nur `App.tsx`, `main.ts`
-und `styles.css` an, sonst nichts.
-
-**Versionsabgleich trotzdem:** Vergleich `manifest.json` im geklonten Repo mit
-der im Vault des Nutzers. Ist die Version im Vault **neuer** als im Repo, brich
-ab und sag es ihm - ein Build aus älterem Quellcode würde ihm neuere Tabs
-wegnehmen.
-
-### 2. Dateien kopieren
-
-Aus diesem Ordner nach `src/`:
-
-```
-cp agentic-os-tab/CarouselView.tsx  ~/Documents/Projects/agentic-os/src/
-cp agentic-os-tab/carouselLeaf.tsx  ~/Documents/Projects/agentic-os/src/
-cp agentic-os-tab/loadCarousel.ts   ~/Documents/Projects/agentic-os/src/
-cat agentic-os-tab/carousel.css >> ~/Documents/Projects/agentic-os/styles.css
-```
-
-### 3. Vier Stellen in `src/App.tsx`
-
-Such die Stellen über den Inhalt, nicht über Zeilennummern - die Datei ändert sich.
-
-**a) Import**, direkt nach dem Import von `CutterView`:
-
-```tsx
-import { CarouselView } from "./CarouselView";
-```
-
-**b) Der Typ `TabId`** - `"CAROUSEL"` ergänzen:
-
-```tsx
-type TabId = "OVERVIEW" | "RESEARCH" | "CUTTER" | "CAROUSEL";
-```
-
-Heißt der Typ anders oder ist `tab` ein `string`, entfällt das. Prüf es, statt
-blind zu ersetzen.
-
-**c) Die Tab-Leiste** - einen Eintrag ergänzen:
-
-```tsx
-const TABS: Array<[TabId, string]> = [..., ["CAROUSEL", "CAROUSEL"]];
-```
-
-Ist das ein mehrzeiliges Array, füg `["CAROUSEL", "CAROUSEL"],` als eigene Zeile ein.
-
-**d) Das Rendering** - in die Verzweigung einhängen, die schon `CUTTER` abfängt:
-
-```tsx
-{tab === "CUTTER" ? (
-    <CutterView />
-) : tab === "CAROUSEL" ? (
-    <CarouselView />
-) : (
-```
-
-### 4. Vier Stellen in `src/main.ts`
-
-Der Tab kann sich als eigener Obsidian-Pane öffnen. Ohne diese vier Änderungen
-läuft der Tab zwar, aber das Aufklappen fehlt.
-
-**a) Zwei Imports**, oben zu den anderen:
-
-```ts
-import { CarouselLeafView } from "./carouselLeaf";
-import { VIEW_TYPE_CAROUSEL } from "./CarouselView";
-```
-
-Prüf, dass `WorkspaceLeaf` aus `"obsidian"` importiert ist - wird unten gebraucht.
-
-**b) View registrieren**, in `onload()` bei den anderen `registerView`-Aufrufen:
-
-```ts
-this.registerView(
-    VIEW_TYPE_CAROUSEL,
-    (leaf: WorkspaceLeaf) => new CarouselLeafView(leaf),
-);
-```
-
-**c) Befehl ergänzen**, bei den anderen `addCommand`-Aufrufen:
-
-```ts
-this.addCommand({
-    id: "open-carousel-pane",
-    name: "Carousel-Workspace als Pane öffnen",
-    callback: () => {
-        void this.openCarouselPane();
-    },
-});
-```
-
-**d) Die Methode** in der Plugin-Klasse ergänzen, neben den anderen privaten Methoden:
-
-```ts
-private async openCarouselPane(): Promise<void> {
-    const leaf = this.app.workspace.getLeaf("split", "vertical");
-    await leaf.setViewState({
-        type: VIEW_TYPE_CAROUSEL,
-        active: true,
-    });
-    this.app.workspace.revealLeaf(leaf);
+```bash
+REPO="$HOME/Documents/Projects/carousel-producer-plugin"
+DATEN="$HOME/Downloads"
+abs() { (cd "$1" 2>/dev/null && { pwd -W 2>/dev/null || pwd; }); }
+j() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
+BASIS="$HOME"
+if [ -n "${USERPROFILE:-}" ] && command -v cygpath >/dev/null 2>&1; then BASIS="$(cygpath -u "$USERPROFILE")"; fi
+ORDNER="$(abs "$REPO")"; DATEN_ABS="$(abs "$DATEN")"
+if [ -z "$ORDNER" ] || [ ! -f "$REPO/agent/carousel-producer.md" ] || [ -z "$DATEN_ABS" ]; then
+  echo "FEHLER: Repo ($REPO) oder Datenordner ($DATEN) nicht gefunden. Nichts geschrieben."
+else
+  ZIEL="$BASIS/.skaile/systeme"; mkdir -p "$ZIEL"
+  cat > "$ZIEL/.carousel.json.tmp" <<EOF
+{
+  "id": "carousel",
+  "name": "Carousel",
+  "system": "carousel-producer-plugin",
+  "agent": "carousel-producer",
+  "ordner": "$(j "$ORDNER")",
+  "daten": "$(j "$DATEN_ABS")",
+  "angemeldet": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 }
+EOF
+  mv "$ZIEL/.carousel.json.tmp" "$ZIEL/carousel.json" && cat "$ZIEL/carousel.json"
+fi
 ```
 
-### 5. Bauen und prüfen
+Meldet der Block `FEHLER`, sag deinem User genau diese Zeile und frag, wo das
+Repo bzw. seine Carousels liegen. Rate keinen Pfad.
 
-```
-cd ~/Documents/Projects/agentic-os
-npx tsc --noEmit --skipLibCheck    # muss fehlerfrei durchlaufen
-npm run build
-```
+## Schritt 2: Deinem User Bescheid sagen
 
-Danach im Bundle nachsehen (esbuild minifiziert Funktionsnamen, deshalb nach
-CSS-Klassen und Strings suchen, nicht nach `CarouselView`):
+Zeig ihm die Ausgabe von `cat` und sag ihm genau zwei Sätze:
 
-```
-grep -c carousel-view main.js          # muss mindestens 1 sein
-grep -c agentic-carousel main.js       # der View-Type, muss 1 sein
-grep -c "Carousel-Workspace" main.js   # der Befehlsname, muss 1 sein
-```
+1. Der Reiter „Carousel“ erscheint sofort in deiner Kommandozentrale, mit deinen Projekten, der Slide-Vorschau und dem Carousel-Producer im Chat daneben.
+2. Siehst du ihn nicht, hast du eine Kommandozentrale vor Version 0.6.0: Schick den Kommandozentrale-Prompt einmal neu (System 2: Dein Agentic OS bzw. Phase 4 · 3. Deine Kommandozentrale), deine Daten bleiben erhalten.
 
-### 6. Ins Vault kopieren
+Fertig. Mehr ist hier nicht zu tun.
 
-**Sicher erst das Alte:**
+## Gut zu wissen
 
-```
-cp <vault>/.obsidian/plugins/agentic-os/main.js    <vault>/.obsidian/plugins/agentic-os/main.js.bak
-cp <vault>/.obsidian/plugins/agentic-os/styles.css <vault>/.obsidian/plugins/agentic-os/styles.css.bak
-```
-
-Dann die neuen Dateien hinüber:
-
-```
-cp main.js styles.css <vault>/.obsidian/plugins/agentic-os/
-```
-
-Sag dem Nutzer, dass Obsidian das Plugin jetzt neu lädt und **offene Terminals
-im Cockpit dabei geschlossen werden**. Läuft deine eigene Sitzung in so einem
-Terminal, sag ihm das vorher - sie wird mit beendet.
-
-### 7. Was der Nutzer danach hat
-
-Ein CAROUSEL-Tab im Cockpit mit seinen Projekten und Slides, und daneben der
-`carousel-producer` als festes Terminal. Über die Befehlspalette
-("Carousel-Workspace als Pane öffnen") lässt sich das Ganze als eigener Pane
-aufklappen und frei neben das Cockpit legen.
-
-Der Tab liest die Projekte aus dem Downloads-Ordner, dort legt der Agent sie ab.
-
-## Wenn etwas schiefgeht
-
-Der Tab erscheint nicht oder das Cockpit bleibt leer: Spiel die Sicherung
-zurück (`main.js.bak`, `styles.css.bak`), lade Obsidian neu, und sag dem Nutzer,
-was du versucht hast. Ein kaputtes Cockpit ist schlimmer als ein fehlender Tab.
+- Abmelden: Datei `carousel.json` löschen, dann verschwindet der Reiter.
+- Die Ansicht selbst steckt fest in der Kommandozentrale. Die früheren
+  Quelltexte für die alte Terminal-Fassung (Kennung `agentic-os`) liegen nur
+  noch in der Git-Historie dieses Repos und werden nicht mehr eingebaut. Wer
+  die Terminal-Fassung noch hat, bekommt den Reiter mit dem Umstieg auf die
+  Kommandozentrale.
