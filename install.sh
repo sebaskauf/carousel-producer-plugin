@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installiert den Carousel-Producer für Claude Code.
-# Nicht-destruktiv: eigene Bestandteile werden mit Timestamp gesichert,
-# fremde vorhandene Skills (higgsfield-generate, tiefe-recherche) werden NICHT überschrieben.
+# Nicht-destruktiv: eigene Bestandteile werden mit Timestamp gesichert, ein vom Nutzer angepasster Agent bleibt stehen
+# (die neue Fassung liegt daneben), fremde vorhandene Skills (higgsfield-generate, tiefe-recherche) werden NICHT überschrieben.
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -19,11 +19,45 @@ backup() {
 
 echo "==> Carousel-Producer installieren"
 
-# 1. Agent
+# 1. Agent. Ein Update überschreibt nie, was die Person geändert hat.
+#    Unsere Fassungen kennen wir: alle bisher ausgelieferten (agent/fassungen.sha256) und die zuletzt hier eingerichtete
+#    (Stempel neben dem Agenten). Ist die liegende Datei keine davon, hat die Person sie angepasst. Dann bleibt sie stehen und
+#    die neue Fassung liegt daneben als carousel-producer.md.neu (Claude Code lädt nur .md, die Datei stört also nicht).
+#    Zeilenenden zählen nicht (Windows), deshalb ohne \r gerechnet.
+hash_of() {
+  if command -v sha256sum >/dev/null 2>&1; then tr -d '\r' < "$1" | sha256sum | cut -d' ' -f1
+  else tr -d '\r' < "$1" | shasum -a 256 | cut -d' ' -f1; fi
+}
+AGENT_NEU="$REPO_DIR/agent/carousel-producer.md"
+AGENT_STEMPEL="$AGENT_FILE.installiert"
+FASSUNGEN="$REPO_DIR/agent/fassungen.sha256"
 mkdir -p "$(dirname "$AGENT_FILE")"
-backup "$AGENT_FILE"
-cp "$REPO_DIR/agent/carousel-producer.md" "$AGENT_FILE"
-echo "✓ Agent: $AGENT_FILE"
+NEU_HASH="$(hash_of "$AGENT_NEU")"
+unsere_fassung() {
+  [ -f "$AGENT_STEMPEL" ] && [ "$(tr -d '\r\n ' < "$AGENT_STEMPEL")" = "$1" ] && return 0
+  [ -f "$FASSUNGEN" ] && cut -d' ' -f1 "$FASSUNGEN" | tr -d '\r' | grep -qx "$1" && return 0
+  return 1
+}
+if [ ! -e "$AGENT_FILE" ]; then
+  cp "$AGENT_NEU" "$AGENT_FILE"
+  echo "✓ Agent: $AGENT_FILE"
+else
+  HAT_HASH="$(hash_of "$AGENT_FILE")"
+  if [ "$HAT_HASH" = "$NEU_HASH" ]; then
+    echo "✓ Agent schon aktuell: $AGENT_FILE"
+  elif unsere_fassung "$HAT_HASH"; then
+    backup "$AGENT_FILE"
+    cp "$AGENT_NEU" "$AGENT_FILE"
+    echo "✓ Agent aktualisiert: $AGENT_FILE"
+  else
+    cp "$AGENT_NEU" "$AGENT_FILE.neu"
+    echo "· Agent: Du hast ihn angepasst, deine Fassung bleibt stehen ($AGENT_FILE)."
+    echo "  Die neue Fassung liegt daneben: $AGENT_FILE.neu"
+    echo "  Zum Übernehmen sag Claude: „Vergleich meinen carousel-producer mit der .neu-Datei und übernimm das Neue, meine Änderungen bleiben.“"
+  fi
+fi
+# Stempel nur, wenn jetzt unsere Fassung liegt. So erkennt das nächste Update sie wieder.
+if [ "$(hash_of "$AGENT_FILE")" = "$NEU_HASH" ]; then printf '%s\n' "$NEU_HASH" > "$AGENT_STEMPEL"; fi
 
 # 2. Kern-Skills (immer aktualisieren, mit Backup)
 mkdir -p "$SKILLS_DIR"
