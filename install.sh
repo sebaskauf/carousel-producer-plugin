@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installiert den Carousel-Producer für Claude Code.
-# Nicht-destruktiv: eigene Bestandteile werden mit Timestamp gesichert, ein vom Nutzer angepasster Agent bleibt stehen
+# Nicht-destruktiv: ein vom Nutzer angepasster Agent und angepasste Dateien der Kern-Skills bleiben stehen
 # (die neue Fassung liegt daneben), fremde vorhandene Skills (higgsfield-generate, tiefe-recherche) werden NICHT überschrieben.
 set -euo pipefail
 
@@ -59,12 +59,43 @@ fi
 # Stempel nur, wenn jetzt unsere Fassung liegt. So erkennt das nächste Update sie wieder.
 if [ "$(hash_of "$AGENT_FILE")" = "$NEU_HASH" ]; then printf '%s\n' "$NEU_HASH" > "$AGENT_STEMPEL"; fi
 
-# 2. Kern-Skills (immer aktualisieren, mit Backup)
+# 2. Kern-Skills. Gleiche Regel wie beim Agenten, je Datei des Skills: Fehlt sie, wird sie kopiert. Ist sie eine unserer
+#    Fassungen (skills/fassungen.sha256 oder Stempel .installiert im Skill-Ordner), wird sie ersetzt. Sonst hat die Person
+#    sie geändert: Sie bleibt stehen, die neue Fassung liegt daneben als <datei>.neu (Claude Code lädt nur SKILL.md).
+#    Eigene Dateien der Person im Skill-Ordner bleiben unberührt, gelöscht wird nichts.
+SKILL_FASSUNGEN="$REPO_DIR/skills/fassungen.sha256"
+# steht_drin <liste> <hash> <ab-feld> <pfad>: Gibt es in der Liste eine Zeile "<hash> … <pfad>", Pfad ab Feld <ab-feld>?
+steht_drin() {
+  [ -f "$1" ] && grep "^$2 " "$1" | tr -d '\r' | cut -d' ' -f"$3"- | grep -xF -- "$4" >/dev/null
+}
 mkdir -p "$SKILLS_DIR"
 for s in carousel-konzept carousel-build carousel-assets; do
-  backup "$SKILLS_DIR/$s"
-  cp -R "$REPO_DIR/skills/$s" "$SKILLS_DIR/$s"
-  echo "✓ Skill: $s"
+  ZIEL="$SKILLS_DIR/$s"; STEMPEL="$ZIEL/.installiert"; STEMPEL_NEU=""; KOPIERT=0; BEHALTEN=""
+  while IFS= read -r rel; do
+    neu="$REPO_DIR/skills/$s/$rel"; ziel="$ZIEL/$rel"; h_neu="$(hash_of "$neu")"
+    if [ ! -e "$ziel" ]; then
+      mkdir -p "$(dirname "$ziel")"; cp "$neu" "$ziel"; KOPIERT=1
+    else
+      h_hat="$(hash_of "$ziel")"
+      if [ "$h_hat" = "$h_neu" ]; then :
+      elif steht_drin "$STEMPEL" "$h_hat" 2 "$rel" || steht_drin "$SKILL_FASSUNGEN" "$h_hat" 3 "$s/$rel"; then
+        cp "$neu" "$ziel"; KOPIERT=1
+      else
+        cp "$neu" "$ziel.neu"; BEHALTEN="$BEHALTEN    $ziel"$'\n'
+      fi
+    fi
+    # Stempel nur für Dateien, auf denen jetzt unsere Fassung liegt. So erkennt das nächste Update sie wieder.
+    if [ "$(hash_of "$ziel")" = "$h_neu" ]; then STEMPEL_NEU="$STEMPEL_NEU$h_neu $rel"$'\n'; fi
+  done < <(cd "$REPO_DIR/skills/$s" && find . -type f ! -name .DS_Store | sed 's|^\./||' | sort)
+  printf '%s' "$STEMPEL_NEU" > "$STEMPEL"
+  if [ "$KOPIERT" = 1 ]; then echo "✓ Skill: $s"
+  elif [ -z "$BEHALTEN" ]; then echo "✓ Skill schon aktuell: $s"; fi
+  if [ -n "$BEHALTEN" ]; then
+    echo "· Skill $s: Du hast Dateien angepasst, deine Fassung bleibt stehen:"
+    printf '%s' "$BEHALTEN"
+    echo "  Die neue Fassung liegt jeweils daneben als <datei>.neu"
+    echo "  Zum Übernehmen sag Claude: „Vergleich meinen Skill $s mit den .neu-Dateien und übernimm das Neue, meine Änderungen bleiben.“"
+  fi
 done
 
 # 3. Helfer-Skills (nur wenn noch nicht vorhanden — deine Versionen bleiben unangetastet)
