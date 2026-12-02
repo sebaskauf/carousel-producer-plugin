@@ -35,7 +35,7 @@ skills/higgsfield-generate/     Helfer: Bild-Generierung über Higgsfield
 skills/tiefe-recherche/         Helfer: Themen-Recherche mit Quellen
 template/projekt/               Projekt-Vorlage (package.json, hyperframes.json, Preview-Gallery)
 library/                        leere Start-Bibliothek (wird nach ~/Documents/Projects/carousel-library/ installiert)
-install.sh                      Installation mit Backup, überschreibt keine fremden Skills
+install.sh                      Installation, überschreibt nichts Geändertes (neue Fassung als .neu daneben)
 SETUP-PROMPT.md                 der Prompt, der alles einrichtet
 ```
 
